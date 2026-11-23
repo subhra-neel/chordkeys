@@ -6,7 +6,7 @@ The current version shows next to the title on the home screen and in Settings >
 Everything the app saves (progress, recent songs, settings) stays on the device. Use Settings > Backup to keep a copy.
 
 ## How the app is laid out (v5)
-- **Learn:** daily goal ring, streak and stars, a Continue card, and every lesson by level with stars (Chords, Melody, Hand coordination, Hand independence, Sargam alankars).
+- **Learn:** daily goal ring, streak and stars, a Continue card, and 150 lessons by level with stars in ten tracks: Chords, Melody, Hand coordination, Hand independence, Left hand, Inversions & arpeggios, Rhythm & taal (keherwa, dadra), Song progressions, Sargam alankars and Raag basics. Each lesson has a practice tip.
 - **Songs:** open a MIDI / MusicXML / chord .txt file, type chords (Western or sargam, with lyrics), the demo, recent songs, chord library and circle of fifths.
 - **Progress:** goal, week chart, lessons passed, last performance analysis.
 - **Settings:** note style (enhanced finger colours or classic), note names (Western, sargam, both), daily goal, theme, keyboard, backup, updates.

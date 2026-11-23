@@ -158,6 +158,7 @@ body[data-screen=player] #player{display:flex}
 .seg button.act{background:var(--card);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 /* start card */
 .sth{display:flex;gap:14px;align-items:center}.sth .av{width:56px;height:56px;border-radius:16px;flex:none;display:grid;place-items:center;color:#fff;font:900 22px system-ui;background:var(--cc,var(--ac2))}
+.tip{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card2);color:var(--fg);font-size:13.5px;line-height:1.4;border-left:4px solid var(--gold)}.tip b{color:var(--gold);margin-right:4px}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 .mode{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:6px;min-height:128px;border:0;border-radius:18px;padding:14px;color:#fff;font-weight:400}
 .mode b{font:900 18px/1 system-ui}.mode span{font-size:12.5px;opacity:.92;line-height:1.3}
@@ -360,7 +361,7 @@ body[data-screen=player] #player{display:flex}
 <li><b>Sargam:</b> in Settings choose <b>Sargam</b> or <b>Both</b>. Capitals are shuddha (S R G M P D N), lower case is komal (r g d n), and M̀ with a ` on top is tivra Ma. A dot below is mandra saptak (low), no dot is madhya, a dot above is taar (high). Sa follows the key of the piece, or lock it with <b>Sa =</b>.</li>
 <li>With a computer keyboard: space plays or pauses, the arrow keys step through chords, R restarts and M switches the metronome.</li></ul>
 <h4>Practice tools</h4>
-<ul><li><b>Count-in:</b> one or two bars of clicks before the music starts.</li><li><b>Speed trainer:</b> start slow, set a loop, and each repeat plays 5% faster until full speed.</li><li><b>Lyrics:</b> words typed under a chord line (or ChordPro <b>[Am]words</b>), MusicXML lyrics and karaoke MIDI lyrics show under the staff, with the current line in large type.</li><li><b>Sargam alankars:</b> in Learn, pick <b>Sargam alankars</b> for aroh-avroh and paltas in ten thaats.</li></ul>
+<ul><li><b>Count-in:</b> one or two bars of clicks before the music starts.</li><li><b>Speed trainer:</b> start slow, set a loop, and each repeat plays 5% faster until full speed.</li><li><b>Lyrics:</b> words typed under a chord line (or ChordPro <b>[Am]words</b>), MusicXML lyrics and karaoke MIDI lyrics show under the staff, with the current line in large type.</li><li><b>Sargam alankars</b> and <b>Raag basics</b>: in Learn, aroh-avroh and paltas in ten thaats, and the aroh and avroh of popular raags.</li><li><b>More tracks:</b> Left hand, Inversions &amp; arpeggios, Rhythm &amp; taal (keherwa, dadra) and Song progressions. Every lesson has a tip on its start card.</li></ul>
 <h4>Getting a score or chords</h4>
 <p><b>MuseScore:</b> on musescore.com download the MIDI or MusicXML version. In the MuseScore app use File, Export. Open the file in <b>Songs</b>, or drag it onto this page. MusicXML keeps repeats as written once, and any chord symbols in the score become the chord names.</p><p><b>Songsterr:</b> its files are Guitar Pro. Open them in MuseScore Studio (free), export MIDI or MusicXML, then open that here. Or copy the chords into <b>Type chords</b>.</p><p><b>Ultimate Guitar:</b> copy the chord chart and paste it into <b>Type chords</b>. You can also save it as a .txt file and open it.</p><p><b>PDF scores</b> cannot be read, because they are pictures of the music.</p>
 <h4>Keyboard not detected?</h4>
@@ -490,7 +491,7 @@ function build(notes){
  for(const c of cs){const all=c.gs.flatMap(g=>g.ns);c.p=all.map(n=>n.n);c.name=(all.length==2&&c.gs.length>1)?null:chordName(c.p);c.end=Math.max(...all.map(n=>n.e))}
 
  cs.forEach((c,i)=>c.gs.forEach(g=>g.ci=i));cs.arps=[];
- for(const h of [0,1]){const hg=gs.filter(g=>g.h==h);let i=0;
+ for(const h of (ex&&ex.noArp)?[]:[0,1]){const hg=gs.filter(g=>g.h==h);let i=0;
   while(i<hg.length){let end=-1,q=null,set=null;
    for(let j=i+2;j<Math.min(i+8,hg.length);j++){const w=hg.slice(i,j+1);
     if(w.some(g=>g.ns.length>1)||w[w.length-1].t-w[0].t>1.5||(songMarks.length&&mkAt(w[w.length-1].t)!==mkAt(w[0].t)))break;
@@ -724,26 +725,73 @@ function threeTwo(r){const ev=[];for(let c=0;c<6;c++){const b=c*2;[0,4,7].forEac
 function syncop(r){const ev=[];I4.forEach((o,i)=>{const rr=(r+o)%12,b=i*4;[0,1,2,3].forEach(k=>ev.push([b+k,.9,36+rr+[0,4,7,4][k],0]));[.5,1,2.5,3.5].forEach((x,k)=>ev.push([b+x,.45,60+rr+[0,4,7,12][k],1]))});return ev}
 function fourThree(r){const ev=[];for(let c=0;c<4;c++){const b=c*4;[0,1,2,3].forEach(k=>ev.push([b+k,.9,60+r+MJ[[0,2,4,2][k]],1]));[0,4,7].forEach((x,k)=>ev.push([b+k*4/3,1.2,36+r+x,0]))}return ev}
 const TPL={
- chords:[['Triads I–IV–V–I','Right-hand root-position triads, one chord every two beats.',60,1,r=>prog(r,[[0,'',2],[5,'',2],[7,'',2],[0,'',2]],{root:1})],
-  ['Smooth voice leading I–vi–IV–V','Close inversions in the right hand with a left-hand root.',70,null,r=>prog(r,[[0,'',2],[9,'m',2],[5,'',2],[7,'',2]],{lh:1})],
-  ['Seventh chords ii–V–I–vi','Seventh chords with a left-hand root and fifth.',80,null,r=>prog(r,[[2,'m7',2],[7,'7',2],[0,'maj7',2],[9,'m7',2]],{lh:2})],
-  ['Ninth chords ii–V–I–vi','Five-note ninth chords over a left-hand root and seventh.',90,null,r=>prog(r,[[2,'m9',2],[7,'9',2],[0,'maj9',2],[9,'m9',2]],{lh:3})],
-  ['Altered dominants through three keys','ii–V♭9–I in three keys, with left-hand shells.',100,null,r=>[0,5,10].flatMap((k,i)=>prog(r+k,[[2,'m7',2],[7,'7♭9',2],[0,'maj7',2]],{lh:3}).map(e=>[e[0]+i*6,e[1],e[2],e[3]]))]],
- melody:[['Five-finger pattern','Up and down five notes with one finger per key.',60,1,r=>[0,2,4,5,7,5,4,2,0].map((x,i)=>[i,.9,60+r+x,1])],
-  ['Major scale, one octave','Up and down with the thumb crossing.',70,1,r=>updown(scl(60+r,MJ,1),1)],
-  ['Two-octave scale in eighths','Even eighth notes over two octaves.',80,1,r=>updown(scl(60+r,MJ,2),.5)],
-  ['Harmonic minor, two octaves','Eighth notes with the raised seventh.',100,1,r=>updown(scl(60+r,HM,2),.5)],
-  ['Chromatic scale in sixteenths','Two octaves of semitones, fast and even.',120,1,r=>updown(Array.from({length:25},(_,i)=>60+r+i),.25)]],
- coord:[['Hands together in octaves','Both hands play the same five notes in parallel.',60,null,r=>[0,2,4,5,7,5,4,2,0].flatMap((x,i)=>[[i,.9,60+r+x,1],[i,.9,48+r+x,0]])],
-  ['Bass and chord (oom-pah)','Left-hand bass and right-hand chord alternate.',70,null,oompah],
-  ['Alberti bass with melody','A left-hand broken pattern under chord-tone melody.',80,null,alberti],
-  ['Contrary-motion scale','Right hand climbs while the left hand descends.',90,null,contrary],
-  ['Interlocking sixteenths','The hands alternate fast notes in one line.',100,null,interlock]],
- indep:[['Held bass, moving melody','The left hand holds while the right hand moves.',60,null,heldBass],
-  ['Eighths against quarters (2:1)','Right-hand eighths over a steady left-hand pulse.',70,null,twoOne],
-  ['Three against two','Right-hand triplets against two left-hand beats.',70,null,threeTwo],
-  ['Syncopation over steady bass','Off-beat right hand over a walking left hand.',90,null,syncop],
-  ['Four against three','Four right-hand beats against three left-hand notes.',80,null,fourThree]]};
+ chords:[['Triads I–IV–V–I','Right-hand root-position triads, one chord every two beats.',60,1,r=>prog(r,[[0,'',2],[5,'',2],[7,'',2],[0,'',2]],{root:1}),'Use fingers 1-3-5. Lift all three fingers together and land them together on the next chord.'],
+  ['Smooth voice leading I–vi–IV–V','Close inversions in the right hand with a left-hand root.',70,null,r=>prog(r,[[0,'',2],[9,'m',2],[5,'',2],[7,'',2]],{lh:1}),'Keep any note that two chords share held down, and move the other fingers as little as possible.'],
+  ['Seventh chords ii–V–I–vi','Seventh chords with a left-hand root and fifth.',80,null,r=>prog(r,[[2,'m7',2],[7,'7',2],[0,'maj7',2],[9,'m7',2]],{lh:2}),'Four-note chords: try 1-2-3-5 in the right hand. Say each chord name as you play it.'],
+  ['Ninth chords ii–V–I–vi','Five-note ninth chords over a left-hand root and seventh.',90,null,r=>prog(r,[[2,'m9',2],[7,'9',2],[0,'maj9',2],[9,'m9',2]],{lh:3}),'Five notes in the right hand: spread fingers 1-2-3-4-5 and keep the wrist relaxed.'],
+  ['Altered dominants through three keys','ii–V♭9–I in three keys, with left-hand shells.',100,null,r=>[0,5,10].flatMap((k,i)=>prog(r+k,[[2,'m7',2],[7,'7♭9',2],[0,'maj7',2]],{lh:3}).map(e=>[e[0]+i*6,e[1],e[2],e[3]])),'The ♭9 is the note just above the root, an octave up. Learn each key in Practice mode before playing in time.']],
+ melody:[['Five-finger pattern','Up and down five notes with one finger per key.',60,1,r=>[0,2,4,5,7,5,4,2,0].map((x,i)=>[i,.9,60+r+x,1]),'One finger per key: thumb on the first note, little finger on the fifth. Try not to look at your hand.'],
+  ['Major scale, one octave','Up and down with the thumb crossing.',70,1,r=>updown(scl(60+r,MJ,1),1),'Right hand: 1-2-3, thumb under, 1-2-3-4-5. Coming down, the 3rd finger crosses over the thumb.'],
+  ['Two-octave scale in eighths','Even eighth notes over two octaves.',80,1,r=>updown(scl(60+r,MJ,2),.5),'Keep the eighth notes even and count “1 and 2 and”. The thumb passes under twice each way.'],
+  ['Harmonic minor, two octaves','Eighth notes with the raised seventh.',100,1,r=>updown(scl(60+r,HM,2),.5),'Listen for the wide step between the 6th and the raised 7th; that is the sound of harmonic minor.'],
+  ['Chromatic scale in sixteenths','Two octaves of semitones, fast and even.',120,1,r=>updown(Array.from({length:25},(_,i)=>60+r+i),.25),'Thumb on the white keys, 3rd finger on the black keys. Start at 50% with the speed slider.']],
+ coord:[['Hands together in octaves','Both hands play the same five notes in parallel.',60,null,r=>[0,2,4,5,7,5,4,2,0].flatMap((x,i)=>[[i,.9,60+r+x,1],[i,.9,48+r+x,0]]),'Mirror fingering: the right thumb and the left little finger start together.'],
+  ['Bass and chord (oom-pah)','Left-hand bass and right-hand chord alternate.',70,null,oompah,'Bass on beats 1 and 3, chord on 2 and 4. Let the bass be a little louder than the chord.'],
+  ['Alberti bass with melody','A left-hand broken pattern under chord-tone melody.',80,null,alberti,'Practise the left hand alone first (choose Left hand on the start card), then put the hands together.'],
+  ['Contrary-motion scale','Right hand climbs while the left hand descends.',90,null,contrary,'The hands move in opposite directions but use the same finger numbers at the same time.'],
+  ['Interlocking sixteenths','The hands alternate fast notes in one line.',100,null,interlock,'The hands take turns. Aim for one smooth line, as if one hand were playing everything.']],
+ indep:[['Held bass, moving melody','The left hand holds while the right hand moves.',60,null,heldBass,'Keep the left-hand key held down for the whole bar while the right hand moves.'],
+  ['Eighths against quarters (2:1)','Right-hand eighths over a steady left-hand pulse.',70,null,twoOne,'Two right-hand notes for every left-hand note. Count “1 and 2 and” out loud.'],
+  ['Three against two','Right-hand triplets against two left-hand beats.',70,null,threeTwo,'Say “not dif-fi-cult”: both hands on “not”, then right, left, right.'],
+  ['Syncopation over steady bass','Off-beat right hand over a walking left hand.',90,null,syncop,'The right hand plays between the left-hand beats. Tap the rhythm on your knees before playing it.'],
+  ['Four against three','Four right-hand beats against three left-hand notes.',80,null,fourThree,'Start at 50% speed and listen for the moment the hands line up again at each bar.']]};
+
+/* ---------- more lessons: left hand, inversions and arpeggios, rhythm and taal, song progressions, raag basics ---------- */
+const PR4=[[0,''],[9,'m'],[5,''],[7,'']],tq=q=>q==='m'?[0,3,7]:[0,4,7];
+const rep=(ev,n,len)=>Array.from({length:n},(_,k)=>ev.map(e=>[e[0]+k*len,e[1],e[2],e[3]])).flat();
+function lhFive(r){return[0,2,4,5,7,5,4,2,0].map((x,i)=>[i,.9,48+r+x,0])}
+function lhScale(r){return updown(scl(48+r,MJ,1),1).map(e=>[e[0],e[1],e[2],0])}
+function rootFifth(r){const ev=[];PR4.forEach(([o],i)=>{const rr=(r+o)%12;[0,7,12,7].forEach((x,k)=>ev.push([i*4+k,.9,36+rr+x,0]))});return rep(ev,2,16)}
+function brokenBass(r){const ev=[];let tg=66;PR4.forEach(([o,q],i)=>{const rr=(r+o)%12,iv=tq(q),v=closeV(rr,iv,tg),b=i*4;tg=avg(v);v.forEach(p=>ev.push([b,3.8,p,1]));for(let k=0;k<8;k++)ev.push([b+k*.5,.45,36+rr+[0,7,iv[1],7][k%4],0])});return rep(ev,2,16)}
+function stride(r){const ev=[];let tg=52;[0,5,7,0].forEach((o,i)=>{const rr=(r+o)%12,v=closeV(rr,[0,4,7],tg),b=i*4;tg=avg(v);[0,2].forEach(k=>ev.push([b+k,.9,36+rr,0]));[1,3].forEach(k=>v.forEach(p=>ev.push([b+k,.9,p,0])))});return rep(ev,2,16)}
+function triInv(r){return[[0,4,7],[4,7,12],[7,12,16],[12,16,19],[7,12,16],[4,7,12],[0,4,7]].flatMap((v,i)=>v.map(x=>[i*2,1.8,60+r+x,1]))}
+function brokenInv(r){const ev=[];[[0,4,7],[4,7,12],[7,12,16],[12,16,19]].forEach((v,i)=>{for(let k=0;k<8;k++)ev.push([i*4+k*.5,.45,60+r+v[[0,1,2,1][k%4]],1])});ev.push([16,2,60+r,1],[16,2,64+r,1],[16,2,67+r,1]);return ev}
+function arp1(r){const A=[0,4,7,12,7,4,0],ev=[];A.forEach((x,i)=>ev.push([i*.5,.45,60+r+x,1]));A.forEach((x,i)=>ev.push([4+i*.5,.45,48+r+x,0]));A.forEach((x,i)=>ev.push([8+i*.5,.45,60+r+x,1],[8+i*.5,.45,48+r+x,0]));ev.push([12,3.8,60+r,1],[12,3.8,64+r,1],[12,3.8,67+r,1],[12,3.8,48+r,0]);return ev}
+function arp2(r){const ev=[];PR4.forEach(([o,q],i)=>{const rr=(r+o)%12,iv=tq(q),U=[0,iv[1],7,12,12+iv[1],19,24],A=[...U,...U.slice(0,-1).reverse()];A.forEach((x,k)=>{const d=k===A.length-1?1.9:.45;ev.push([i*8+k*.5,d,60+rr+x,1],[i*8+k*.5,d,48+rr+x,0])})});return ev}
+function rhyPat(r,P,lh){const ev=[];let tg=64;[0,5,7,0].forEach((o,i)=>{const rr=(r+o)%12,v=closeV(rr,[0,4,7],tg);tg=avg(v);P[i%P.length].forEach(([b,d])=>v.forEach(p=>ev.push([i*4+b,d-.1,p,1])));if(lh)ev.push([i*4,3.8,36+rr,0])});return rep(ev,2,16)}
+const RQ=[[[0,1],[1,1],[2,1],[3,1]],[[0,1],[1,1],[2,1]],[[0,1],[2,1]],[[0,4]]];
+const RE=[[[0,1],[1,1],[2,.5],[2.5,.5],[3,1]],[[0,.5],[.5,.5],[1,.5],[1.5,.5],[2,1],[3,1]],[[0,1],[1,.5],[1.5,.5],[2,1],[3,.5],[3.5,.5]],[[0,2],[2,2]]];
+function keherwa(r){const ev=[];let tg=64;[0,5,7,0].forEach((o,i)=>{const rr=(r+o)%12,v=closeV(rr,[0,4,7],tg),b=i*8;tg=avg(v);
+ [[0,36],[2,43],[4,36],[6,43]].forEach(([k,n])=>ev.push([b+k,.9,n+rr,0]));[[1,.9],[3,.45],[3.5,.45],[5,.9],[7,.45],[7.5,.45]].forEach(([k,d])=>v.forEach(p=>ev.push([b+k,d,p,1])))});return ev}
+function dadra(r){const ev=[];let tg=64;[0,5,7,0,0,5,7,0].forEach((o,i)=>{const rr=(r+o)%12,v=closeV(rr,[0,4,7],tg),b=i*6;tg=avg(v);
+ ev.push([b,1.9,36+rr,0],[b+3,1.9,43+rr,0]);[1,2,4,5].forEach(k=>v.forEach(p=>ev.push([b+k,.9,p,1])))});return ev}
+function tresillo(r){const ev=[];let tg=64;PR4.forEach(([o,q],i)=>{const rr=(r+o)%12,v=closeV(rr,tq(q),tg),b=i*4;tg=avg(v);[[0,1.4],[1.5,1.4],[3,.9]].forEach(([k,d])=>v.forEach(p=>ev.push([b+k,d,p,1])));[0,1,2,3].forEach(k=>ev.push([b+k,.9,36+rr,0]))});return rep(ev,2,16)}
+function chordBass(r,S,pat,rh){const ev=[];let tg=66;S.forEach(([o,q],i)=>{const rr=(r+o)%12,iv=tq(q),v=closeV(rr,iv,tg),b=i*4;tg=avg(v);(rh||[[0,3.8]]).forEach(([k,d])=>v.forEach(p=>ev.push([b+k,d,p,1])));
+ for(let k=0;k<8;k++)ev.push([b+k*.5,.45,36+rr+pat[k%pat.length],0])});return rep(ev,2,S.length*4)}
+function blues(r){const ev=[];let tg=64;[0,0,0,0,5,5,0,0,7,5,0,7].forEach((o,i)=>{const rr=(r+o)%12,v=closeV(rr,[0,4,10],tg),b=i*4;tg=avg(v);[[0,1.4],[2,1.4]].forEach(([k,d])=>v.forEach(p=>ev.push([b+k,d,p,1])));[0,7,9,7].forEach((x,k)=>ev.push([b+k,.9,36+rr+x,0]))});return ev}
+function canon(r){const S=[[0,''],[7,''],[9,'m'],[4,'m'],[5,''],[0,''],[5,''],[7,'']],B=[12,7,9,4,5,0,5,7],ev=[];let tg=67;S.forEach(([o,q],i)=>{const rr=(r+o)%12,v=closeV(rr,tq(q),tg);tg=avg(v);v.forEach(p=>ev.push([i*2,1.9,p,1]));ev.push([i*2,1.9,36+r+B[i],0])});return rep(ev,2,16)}
+CT.push(['lefth','Left hand'],['invarp','Inversions & arpeggios'],['rhythm','Rhythm & taal'],['prog','Song progressions']);
+Object.assign(TPL,{
+ lefth:[['Left-hand five-finger pattern','Five notes up and down with the left hand, one finger per key.',60,0,lhFive,'The little finger (5) starts on the lowest note and the thumb (1) plays the fifth. Keep the wrist level.'],
+  ['Left-hand scale, one octave','Up and down one octave with the left hand.',70,0,lhScale,'Fingering 5-4-3-2-1, then the 3rd finger crosses over the thumb: 5-4-3-2-1-3-2-1. Coming down, the thumb passes under.'],
+  ['Root and fifth bass','Root, fifth, octave, fifth through I–vi–IV–V: the most common left-hand pattern in songs.',70,0,rootFifth,'Use finger 5 on the root, 2 on the fifth and 1 on the octave. Say the chord names as they change.'],
+  ['Broken-chord bass under held chords','The left hand plays root-fifth-third-fifth eighths while the right hand holds the chord.',80,null,brokenBass,'Keep the left hand even and gentle; the right hand only changes once a bar.'],
+  ['Stride left hand','Low bass note on beats 1 and 3, chord on beats 2 and 4, all with the left hand.',90,0,stride,'Jump to the chord without looking: have fingers 5-3-1 ready before you land.']],
+ invarp:[['Triad inversions','Root position, 1st and 2nd inversion up the keyboard and back.',60,1,triInv,'Fingers 1-3-5 for root position and 2nd inversion, 1-2-5 for 1st inversion. Look at the chord name staying the same.'],
+  ['Broken inversions','Each inversion played as a broken chord: bottom, middle, top, middle.',70,1,brokenInv,'Keep the hand in one shape for each inversion; only the fingers move.'],
+  ['Closest inversions I–IV–I–V–I–vi–IV–V','Right-hand chords that move as little as possible, with a left-hand root.',70,null,r=>prog(r,[[0,'',2],[5,'',2],[0,'',2],[7,'',2],[0,'',2],[9,'m',2],[5,'',2],[7,'',2],[0,'',4]],{lh:1}),'Notes that two chords share stay where they are. This is how pianists make chords sound smooth.'],
+  ['Arpeggio, each hand then together','A one-octave arpeggio in the right hand, then the left hand, then both.',80,null,arp1,'Right hand 1-2-3-5, left hand 5-4-2-1. Let the wrist glide sideways instead of stretching.'],
+  ['Two-octave arpeggios I–vi–IV–V','Both hands arpeggio up two octaves and back on each chord.',90,null,arp2,'Right thumb passes under after the 3rd finger; left 3rd finger crosses over the thumb. Start at 60% speed.']],
+ rhythm:[['Steady quarter notes','Chords on the beat, with rests that you count but do not play.',60,1,r=>rhyPat(r,RQ,0),'Count “1 2 3 4” out loud with the metronome and play exactly on the count. Rests count too.'],
+  ['Quarters and eighths','Mixing one-beat and half-beat chords.',70,1,r=>rhyPat(r,RE,0),'Eighth notes are “1 and”: play on the number and on “and”, evenly spaced.'],
+  ['Keherwa groove (8 matras)','The 8-matra keherwa cycle of many film and folk songs: bass on matras 1, 3, 5 and 7, chords bouncing in between.',80,null,keherwa,'Count the matras 1 to 8 (dha ge na ti na ka dhi na). Each bar here is one full cycle.',8],
+  ['Dadra (6 matras)','Dadra taal, 3 + 3 matras: bass on matras 1 and 4, chords on 2-3 and 5-6.',100,null,dadra,'Count “1 2 3 4 5 6” and feel two groups of three (dha dhi na, dha ti na). Each bar is one cycle.',6],
+  ['3-3-2 film rhythm','Right-hand chords on the 3-3-2 pattern while the left hand keeps the beat.',90,null,tresillo,'Count eight quick beats “1 2 3 1 2 3 1 2”; the chord falls on each “1”. The left hand never changes.']],
+ prog:[['Pop progression I–V–vi–IV','The four chords of countless hit songs, with a left-hand root.',70,null,r=>rep(prog(r,[[0,'',4],[7,'',4],[9,'m',4],[5,'',4]],{lh:1}),2,16),'Watch the inversions the app picks: your right hand hardly has to move.'],
+  ['I–vi–IV–V with a broken bass','Held right-hand chords over a root-fifth-octave-fifth left hand.',80,null,r=>chordBass(r,PR4,[0,7,12,7]),'A favourite in older film songs. Keep the left-hand eighths steady and soft.'],
+  ['Sad film progression vi–IV–I–V','The minor-sounding cycle behind many emotional songs.',80,null,r=>chordBass(r,[[9,'m'],[5,''],[0,''],[7,'']],[0,7,12,7],[[0,1.9],[2,1.9]]),'Right-hand chords on beats 1 and 3. Let the minor chord at the start set the mood.'],
+  ['12-bar blues','I–IV–V blues form with a boogie left hand: root, 5th, 6th, 5th.',90,null,blues,'Twelve bars: four of I, two of IV, two of I, then V, IV, I, V. Say the bar number as you play.'],
+  ['Canon progression','I–V–vi–iii–IV–I–IV–V over a bass line that walks down.',90,null,canon,'Listen to the left hand stepping down: this bass line appears in hundreds of songs.']]});
 const THAAT={Bilawal:[0,2,4,5,7,9,11],Kalyan:[0,2,4,6,7,9,11],Khamaj:[0,2,4,5,7,9,10],Kafi:[0,2,3,5,7,9,10],Asavari:[0,2,3,5,7,8,10],Bhairavi:[0,1,3,5,7,8,10],Bhairav:[0,1,4,5,7,8,11],Poorvi:[0,1,4,6,7,8,11],Marwa:[0,1,4,6,7,9,11],Todi:[0,1,3,6,7,8,11]};
 const grp=(n,step)=>{const u=[],d=[];for(let i=0;i+(n-1)*step<=7;i++)u.push(Array.from({length:n},(_,k)=>i+k*step));for(let i=7;i-(n-1)*step>=0;i--)d.push(Array.from({length:n},(_,k)=>i-k*step));return[...u,...d]};
 const ALK=[['Aroh and avroh','Up the thaat and back down, one note per beat: S R G M P D N Ṡ, Ṡ N D P M G R S.',60,1,[[0,1,2,3,4,5,6,7],[7,6,5,4,3,2,1,0]],['Bilawal','Kalyan','Khamaj'],0],
@@ -753,16 +801,40 @@ const ALK=[['Aroh and avroh','Up the thaat and back down, one note per beat: S R
  ['Jumps of a third, hands together','S G, R M, G P … up and down, the left hand an octave below.',70,.5,grp(2,2),['Bilawal','Todi','Kalyan'],1]];
 function alkEv(T,gs,nl,both){const ev=[],sq=gs.flat();sq.forEach((d,i)=>{const p=60+(d>6?12+T[d-7]:T[d]),du=i===sq.length-1?2:nl*.9;ev.push([i*nl,du,p,1]);if(both)ev.push([i*nl,du,p-12,0])});return ev}
 const RT=[[0,7,5],[0,7,5],[0,7,5],[0,10,3],[0,10,3]],EX=[];
-for(const[c]of CT)TPL[c].forEach((t,li)=>RT[li].forEach((r,v)=>EX.push({id:c+'-'+(li+1)+'-'+v,cat:c,lvl:li+1,name:t[0]+' in '+NN[r],d:t[1],bpm:t[2],fh:t[3],ev:t[4](r)})));
-ALK.forEach((a,li)=>a[5].forEach((th,v)=>{const T=THAAT[th];EX.push({id:'alankar-'+(li+1)+'-'+v,cat:'alankar',lvl:li+1,sa:0,name:a[0]+', '+th+' thaat',d:a[1]+' '+th+' thaat: '+T.map(x=>SW[x].replace('\u0300','`')).join(' ')+'. Sa is C.',bpm:a[2],fh:a[6]?null:1,ev:alkEv(T,a[4],a[3],a[6])})}));
+for(const[c]of CT)TPL[c].forEach((t,li)=>RT[li].forEach((r,v)=>EX.push({id:c+'-'+(li+1)+'-'+v,cat:c,lvl:li+1,name:t[0]+' in '+NN[r],d:t[1],bpm:t[2],fh:t[3],ev:t[4](r),tip:t[5],bpb:t[6]})));
+const ALT=["Sing the swaras as you play: Sa, Re, Ga… It trains your ear as well as your fingers.", "Play each pair evenly. In a thaat with komal notes, find the black keys you need before you start.", "Groups of three: feel the first note of each group as the beat.", "Groups of four over two beats. Keep the hand in position and cross the thumb under at Ma.", "The left hand plays the same swaras an octave lower. Practise each hand alone first if needed."];
+ALK.forEach((a,li)=>a[5].forEach((th,v)=>{const T=THAAT[th];EX.push({id:'alankar-'+(li+1)+'-'+v,cat:'alankar',lvl:li+1,sa:0,tip:ALT[li],name:a[0]+', '+th+' thaat',d:a[1]+' '+th+' thaat: '+T.map(x=>SW[x].replace('\u0300','`')).join(' ')+'. Sa is C.',bpm:a[2],fh:a[6]?null:1,ev:alkEv(T,a[4],a[3],a[6])})}));
 CT.push(['alankar','Sargam alankars']);
+const RAAG={Bhupali:[[0,2,4,7,9,12],[12,9,7,4,2,0],'Kalyan thaat, five notes: no Ma and no Ni. A calm evening raag.'],
+ Durga:[[0,2,5,7,9,12],[12,9,7,5,2,0],'Bilawal thaat, five notes: no Ga and no Ni.'],
+ Hamsadhwani:[[0,2,4,7,11,12],[12,11,7,4,2,0],'Five notes: no Ma and no Dha. It comes from Carnatic music.'],
+ Shivranjani:[[0,2,3,7,9,12],[12,9,7,3,2,0],'Five notes with komal ga: no Ma and no Ni.'],
+ Malkauns:[[0,3,5,8,10,12],[12,10,8,5,3,0],'Five notes with komal ga, dha and ni; no Re and no Pa. A late-night raag.'],
+ Kafi:[[0,2,3,5,7,9,10,12],[12,10,9,7,5,3,2,0],'Kafi thaat: komal ga and komal ni.'],
+ Khamaj:[[0,4,5,7,9,11,12],[12,10,9,7,5,4,2,0],'Shuddha Ni going up, komal ni coming down; Re is left out going up.'],
+ Bhimpalasi:[[-2,0,3,5,7,10,12],[12,10,9,7,5,3,2,0],'Komal ga and ni. Going up it starts from the lower ni and leaves out Re and Dha.'],
+ Yaman:[[-1,2,4,6,9,11,12],[12,11,9,7,6,4,2,0],'Kalyan thaat: every note shuddha except tivra Ma. An evening raag, often the first raag students learn.'],
+ Bhairav:[[0,1,4,5,7,8,11,12],[12,11,8,7,5,4,1,0],'Komal re and komal dha. A morning raag.'],
+ Bhairavi:[[0,1,3,5,7,8,10,12],[12,10,8,7,5,3,1,0],'All four komal notes: re, ga, dha and ni.'],
+ Todi:[[0,1,3,6,8,11,12],[12,11,8,7,6,3,1,0],'Komal re, ga and dha with tivra Ma; Pa comes in only on the way down.']};
+const RGL=[[['Bhupali','Durga','Hamsadhwani'],60,1,0,0],[['Shivranjani','Malkauns','Kafi'],70,1,0,0],[['Khamaj','Bhimpalasi','Yaman'],70,1,1,0],[['Bhairav','Bhairavi','Todi'],70,.5,1,0],[['Yaman','Bhairav','Malkauns'],80,.5,1,1]];
+const swT=x=>{const b=SW[((x%12)+12)%12];return(b.charAt(0)+(x<0?'̣':x>=24?'̈':x>=12?'̇':'')+b.slice(1)).normalize('NFC')};
+function raagEv(nm,nl,drone,two){const[a,v]=RAAG[nm],A=two?[...a,...a.filter(x=>x>0).map(x=>x+12)]:a,V=two?[...v.map(x=>x+12),...v.slice(1)]:v,sq=[...A,...V.slice(1)],ev=[];
+ sq.forEach((x,i)=>ev.push([i*nl,i===sq.length-1?2:nl*.9,60+x,1]));
+ if(drone){const end=sq.length*nl+2,d=a.includes(7)||v.includes(7)?55:53;for(let b=0;b<end;b+=4)ev.push([b,Math.min(4,end-b)-.2,48,0],[b,Math.min(4,end-b)-.2,d,0])}return ev}
+RGL.forEach(([rs,bpm,nl,drone,two],li)=>rs.forEach((nm,vi)=>{const[a,v,tip]=RAAG[nm];EX.push({id:'raag-'+(li+1)+'-'+vi,cat:'raag',lvl:li+1,sa:0,name:'Raag '+nm+(two?' in two octaves':': aroh and avroh'),
+ d:'Aroh: '+a.map(swT).join(' ')+'. Avroh: '+v.map(swT).join(' ')+'.'+(drone?' The left hand holds a Sa–'+(a.includes(7)||v.includes(7)?'Pa':'Ma')+' drone.':'')+' Sa is C.',tip,bpm,fh:drone?null:1,ev:raagEv(nm,nl,drone,two)})}));
+CT.push(['raag','Raag basics']);
+/* scale-type lessons: don't name runs of scale notes as arpeggio chords */
+EX.forEach(e=>{if(['melody','alankar','raag'].includes(e.cat)||/^lefth-[12]-/.test(e.id))e.noArp=1});
+
 let P={r:{},log:[]};try{const q=JSON.parse(localStorage.getItem('ck_prog')||'null');if(q&&q.r)P=q}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('ck_prog',JSON.stringify(P))}catch(e){}};
 const stars=v=>v>=95?3:v>=85?2:v>=70?1:0,star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const best=id=>(P.r[id]||{}).best||0;
 const done=(c,l)=>EX.filter(e=>e.cat==c&&e.lvl==l).every(e=>best(e.id)>=70);
 const catLv=c=>{let n=0;while(n<5&&done(c,n+1))n++;return n};
-function exLoad(x){if(x.cat==='alankar'&&ntn==='west'){ntn='both';syncT();savePrefs()}const bd=60/x.bpm,arr=x.ev.map(([b,d,p,h])=>({n:p,tr:h,s:b*bd,e:(b+d)*bd})),end=Math.max(...x.ev.map(v=>v[0]+v[1]));arr.bars=[];arr.beats=[];for(let b=0;b<end+1;b++){arr.beats.push([b*bd,b%4==0?1:0]);if(b%4==0)arr.bars.push(b*bd)}
+function exLoad(x){if((x.cat==='alankar'||x.cat==='raag')&&ntn==='west'){ntn='both';syncT();savePrefs()}const bpb=x.bpb||4;const bd=60/x.bpm,arr=x.ev.map(([b,d,p,h])=>({n:p,tr:h,s:b*bd,e:(b+d)*bd})),end=Math.max(...x.ev.map(v=>v[0]+v[1]));arr.bars=[];arr.beats=[];for(let b=0;b<end+1;b++){arr.beats.push([b*bd,b%bpb==0?1:0]);if(b%bpb==0)arr.bars.push(b*bd)}
  setSong(arr,{fh:x.fh,ex:x});
  $('st').textContent=x.name+' ('+LV[x.lvl-1]+'). '+x.d}
 function exStartId(id){const x=EX.find(e=>e.id===id);if(!x)return;exLoad(x);exStart()}
@@ -834,7 +906,7 @@ function liveHud(){let h='<b>'+ex.name+'</b> <span class="sm">'+LV[ex.lvl-1]+' �
 function hudTick(){const el=$('hud');if(!ex){if(!el.hidden)el.hidden=true;return}
  const h=exRes||liveHud();if(h!==hudL){hudL=h;el.innerHTML=h;el.hidden=false}}
 function trRender(){
- $('trl').innerHTML=LV.map((n,i)=>'<button data-l="'+(i+1)+'"'+(trLv==i+1?' class="on"':'')+'>'+(i+1)+'. '+n+(CT.filter(([c])=>c!=='alankar').every(([c])=>done(c,i+1))?' ✓':'')+'</button>').join('');
+ $('trl').innerHTML=LV.map((n,i)=>'<button data-l="'+(i+1)+'"'+(trLv==i+1?' class="on"':'')+'>'+(i+1)+'. '+n+(CT.filter(([c])=>['chords','melody','coord','indep'].includes(c)).every(([c])=>done(c,i+1))?' ✓':'')+'</button>').join('');
  $('trc').innerHTML=CT.map(([c,n])=>'<button data-c="'+c+'"'+(trCt==c?' class="on"':'')+'>'+n+'</button>').join('');
  $('tmd').textContent='Mode: '+(exm=='learn'?'Learn (waits for you)':'Timed (metronome, scored)');
  $('tex').innerHTML=(trCt==='alankar'?'<div class="sm" style="margin:4px 0">Indian sargam practice in different thaats, with Sa on C. The notes show in sargam on the staff and keys. Learn mode waits for each note; Timed mode keeps the beat.</div>':'')+EX.filter(e=>e.cat==trCt&&e.lvl==trLv).map(e=>{const p=P.r[e.id]||{};return '<div class="ex"><b>'+e.name+'</b> <span class="sm">'+e.bpm+' BPM</span> '+(p.n?star(stars(p.best))+' best '+p.best+'% ('+p.n+(p.n==1?' try':' tries')+')':'')+'<br><span class="sm">'+e.d+'</span><br><button data-s="'+e.id+'">Start</button></div>'}).join('');
@@ -1384,10 +1456,14 @@ $('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;await openFile(
 addEventListener('resize',resize);resize();initUI();demo();initMidi();requestAnimationFrame(frame);
 </script><script>
 /* ---------- v5 app shell: home tabs, start card, player, pause menu, results ---------- */
-const CATC={chords:'#6d5cff',melody:'#18b866',coord:'#ef8a2f',indep:'#2f8cf3',alankar:'#e5487f'},CATI={chords:'♫',melody:'♪',coord:'⇄',indep:'✋',alankar:'स'};
+const CATC={chords:'#6d5cff',melody:'#18b866',coord:'#ef8a2f',indep:'#2f8cf3',lefth:'#0f9fa4',invarp:'#a855f7',rhythm:'#e0a40b',prog:'#ef4444',alankar:'#e5487f',raag:'#c026d3'},
+ CATI={chords:'♫',melody:'♪',coord:'⇄',indep:'✋',lefth:'L',invarp:'↕',rhythm:'♩',prog:'♬',alankar:'स',raag:'रा'};
 const MODEN={practice:'Practice',play:'Play',listen:'Listen'};
 const PLAYI='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',PAUSEI='<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
 let shZ=40,uiTab='learn',learnCat='all',startCtx=null,lastRes=null,stTimer=0,uiReady=false,pbDrag=null,needCols=0,uiCache={};
+const CATX={chords:'Chord shapes and chord changes, from triads to altered dominants.',melody:'Scales and finger patterns for a clean, even right hand.',coord:'Both hands together, from octaves to interlocking lines.',indep:'Each hand doing something different at the same time.',
+ lefth:'Left-hand drills: patterns, scales and the bass lines used in real songs.',invarp:'Triad inversions and arpeggios, the key to smooth chord changes.',rhythm:'Timing drills, including keherwa and dadra taal grooves.',prog:'Chord progressions you will meet in pop, film songs and blues.',
+ alankar:'Indian sargam practice in ten thaats, with Sa on C. The notes show in sargam.',raag:'Aroh and avroh of popular raags, with Sa on C. Later levels add a Sa–Pa drone and two octaves.'};
 const catName=c=>(CT.find(x=>x[0]===c)||[0,c])[1];
 const st3=n=>'<span class="st3">'+'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i></span>';
 const songEnd=()=>cols.length?cols[cols.length-1].end:1;
@@ -1421,7 +1497,7 @@ function renderLearn(){$('lhero').innerHTML=goalHTML();const r=recEx();
   :'<div class="cont"><div><div class="k">Every lesson passed</div><div class="n">Go for 3 stars everywhere, or play your own songs</div></div></div>';
  $('lcats').innerHTML=[['all','All skills'],...CT].map(([c,n])=>'<button class="chip'+(learnCat===c?' act':'')+'" data-cat="'+c+'" role="tab" aria-selected="'+(learnCat===c)+'">'+n+'</button>').join('');
  let h='';LV.forEach((nm,i)=>{const L=i+1,es=EX.filter(e=>e.lvl===L&&(learnCat==='all'||e.cat===learnCat));if(!es.length)return;const ps=es.filter(e=>best(e.id)>=70).length;
-  h+='<div class="lvh"><h3>Level '+L+' · '+nm+'</h3><span class="sm">'+ps+' of '+es.length+' passed'+(ps===es.length?' ✓':'')+'</span></div>'+(learnCat==='alankar'&&L===1?'<p class="sm" style="margin:-4px 0 10px">Indian sargam practice in ten thaats, with Sa on C. The notes show in sargam.</p>':'')+'<div class="tiles">'+es.map(tile).join('')+'</div>'});
+  h+='<div class="lvh"><h3>Level '+L+' · '+nm+'</h3><span class="sm">'+ps+' of '+es.length+' passed'+(ps===es.length?' ✓':'')+'</span></div>'+(L===1&&CATX[learnCat]?'<p class="sm" style="margin:-4px 0 10px">'+CATX[learnCat]+'</p>':'')+'<div class="tiles">'+es.map(tile).join('')+'</div>'});
  $('lpath').innerHTML=h}
 function renderSongs(){const has=cols.length&&!loadedIsEx,b=best('song:'+(songName||'song'));
  $('snow').innerHTML=has?'<div class="card now"><span class="sth" style="flex:1;min-width:0"><span class="av" style="--cc:var(--ac2)">♪</span><span style="min-width:0"><b style="font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escH(songName||'Song')+'</b><span class="sm">Loaded · '+pl(cols.filter(c=>c.name).length,'chord')+' · '+pl(Math.max(1,barCol.length),'bar')+(b?' · best '+b+'% '+star(stars(b)):'')+'</span></span></span><button class="pri" data-song="1">Play this song</button></div>':'';
@@ -1437,7 +1513,8 @@ function openStartEx(id){const x=EX.find(e=>e.id===id);if(!x)return;closeSheet('
 function openStartSong(){if(!cols.length)return;const m=$('st').textContent;$('st').textContent='';startCtx={song:true,msg:m};renderStart();renderHome();openSheet('start')}
 function renderStart(){const c=startCtx;if(!c)return;const av=$('sav');
  if(c.ex){const x=c.ex,b=best(x.id);av.textContent=CATI[x.cat]||'♪';av.style.setProperty('--cc',CATC[x.cat]);$('stl').textContent=x.name;
-  $('smeta').innerHTML=catName(x.cat)+' · Level '+x.lvl+' '+LV[x.lvl-1]+' · '+x.bpm+' BPM'+(b?' · best '+b+'% '+star(stars(b)):'');$('sdesc').textContent=x.d;$('ssl').hidden=true}
+  $('smeta').innerHTML=catName(x.cat)+' · Level '+x.lvl+' '+LV[x.lvl-1]+' · '+x.bpm+' BPM'+(x.bpb&&x.bpb!==4?' · '+x.bpb+' beats a bar':'')+(b?' · best '+b+'% '+star(stars(b)):'');
+  $('sdesc').innerHTML=escH(x.d)+(x.tip?'<div class="tip"><b>Tip</b> '+escH(x.tip)+'</div>':'');$('ssl').hidden=true}
  else{const b=best('song:'+(songName||'song'));av.textContent='♪';av.style.setProperty('--cc','var(--ac2)');$('stl').textContent=songName||'Song';
   $('smeta').innerHTML=pl(cols.filter(c=>c.name).length,'chord')+' · '+pl(Math.max(1,barCol.length),'bar')+' · '+keyName()+(b?' · best '+b+'% '+star(stars(b)):'');$('sdesc').textContent=c.msg||'';$('ssl').hidden=false}
  document.querySelectorAll('#shands button').forEach(b=>b.classList.toggle('act',b.dataset.h===ph))}
