@@ -1684,6 +1684,10 @@ let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!ha
    and Payment Request with Play Billing. In a plain browser the unlock button opens the
    Play Store listing. */
 (function(){
+/* Two copies from one file: the personal copy (site root) has no trial or lock;
+   the store copy (/store/, built by build_store.sh) is the one the Play Store app opens. */
+const STORE=/\/store\/(index\.html)?$/.test(location.pathname);
+if(!STORE){window.hasPro=()=>true;$('probar').hidden=true;$('prost').closest('.card').hidden=true;return}
 const SKU='chordkeys_full',TRIAL_MS=3*864e5,PB='https://play.google.com/billing',
  PKG='io.github.subhra_neel.chordkeys',PLAY_URL='https://play.google.com/store/apps/details?id='+PKG;
 /* owner key: open the app once with #owner=<key> to unlock this device for good, with no purchase.
