@@ -182,6 +182,13 @@ body[data-screen=player] #player{display:flex}
 #upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--fg);color:var(--bg);max-width:640px;margin:0 auto}
 #upd[hidden]{display:none}#upd #uplater{background:transparent;color:var(--bg);border-color:var(--mut)}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{min-height:112px;padding:12px 10px 10px 14px}.tile .n{font-size:13.5px}.kbchip{padding:6px 10px}.kbchip #kbt{display:none}.brand{font-size:19px}#inst{padding:6px 10px}.ptop{flex-wrap:wrap}.pbw{order:5;flex-basis:100%}.ptitle{flex:1}.pctl{gap:8px}.speed{flex-basis:100%;order:5}.ttl{font-size:23px}}
+/* v5.2 trial and unlock */
+.probar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--card2);border-left:4px solid var(--gold);margin-bottom:12px;font-size:14px;line-height:1.4}
+.probar button{flex:none}
+.tile.lk{opacity:.6}.tile .lock{position:absolute;right:10px;top:8px;font-size:14px}
+.prol{list-style:none;padding:0;margin:6px 0 10px}.prol li{padding:5px 0 5px 24px;position:relative;font-size:14px;line-height:1.35}
+.prol li:before{content:'\2713';position:absolute;left:4px;color:var(--ac);font-weight:900}.prol.free li:before{content:'\2022';color:var(--mut)}
+.prwhy{padding:10px 12px;border-radius:12px;background:var(--card2);border-left:4px solid var(--gold);font-size:14px;margin:4px 0 6px}
 </style></head><body data-screen="home">
 
 <!-- ================= HOME ================= -->
@@ -197,6 +204,7 @@ body[data-screen=player] #player{display:flex}
  <div id="welcome" class="card welcome" hidden><b style="font-size:17px">Welcome to ChordKeys</b>
   <ol><li>Plug your keyboard in by USB, or tap the on-screen keys.</li><li>Pick a lesson below, or open your own song in <b>Songs</b>.</li><li>Choose <b>Practice</b> (the music waits for you) or <b>Play</b> (keeps time and earns stars).</li></ol>
   <div class="bar"><button id="wgo" class="pri">Let’s go</button><button id="whp">How it works</button></div></div>
+ <div id="probar"></div>
  <div id="lhero" class="card hero"></div>
  <div id="lcont"></div>
  <div class="chips" id="lcats" role="tablist" aria-label="Skill"></div>
@@ -251,6 +259,7 @@ body[data-screen=player] #player{display:flex}
  </div>
  <div class="card"><h3>Backup</h3><p class="sm" style="margin:0 0 6px">Everything stays on this device. Clearing the browser data erases your progress, so back it up now and then.</p>
   <div class="bar"><button id="bk">Back up progress</button><label class="btn">Restore from backup<input id="rs" type="file" accept=".json,application/json" hidden></label></div><div id="bkm" class="sm" role="status"></div></div>
+ <div class="card"><h3>ChordKeys Full</h3><div id="prost" class="sm"></div><div class="bar"><button id="probuy" class="pri">Unlock everything</button><button id="prorest">Restore purchase</button></div></div>
  <div class="card"><h3>About</h3><p id="vf" class="sm" style="margin:0"><span id="vt">Version …</span> <button id="chk">Check for updates</button> <span id="upmsg"></span></p><div class="bar"><button id="ohelp">Help and troubleshooting</button></div></div>
 </div>
 
@@ -313,6 +322,7 @@ body[data-screen=player] #player{display:flex}
  <h4>Tools</h4><div class="opt"><button id="olib2">Chord library</button><button id="ocof2">Circle of fifths</button><button id="oan">Last performance analysis</button><button id="ohelp2">Help</button></div>
 </div></div>
 
+<div class="sheet center" id="sh-pro" hidden><div class="sc"><div class="sh"><h3>ChordKeys Full</h3><button class="ib" data-close="pro" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="probody"></div></div></div>
 <div class="sheet center" id="sh-res" hidden><div class="sc"><div class="sh"><h3 id="rtl">Results</h3><button class="ib" data-close="res" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="rbody"></div></div></div>
 
 <div class="sheet" id="sh-chords" hidden><div class="sc"><div class="sh"><h3>Type or paste chords</h3><button class="ib" data-close="chords" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1662,6 +1672,110 @@ addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(false)})
 }).catch(()=>{$('vt').textContent='Offline mode unavailable.'}));
 let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||rl)return;rl=1;location.reload()})
+})();
+</script>
+<script>
+/* ---------- v5.2: 3-day free trial, then a one-time unlock through Google Play Billing ----------
+   Free forever: Level 1 and the first Level 2 lesson of every track (40 of 150), the demo song, the chord library,
+   Practice / Play / Listen, keyboard tools, progress, settings and backup.
+   ChordKeys Full: the other 110 lessons, your own songs (files and recent songs),
+   Type chords, sargam notation, the circle of fifths and the detailed analysis.
+   In the Play Store app (a Trusted Web Activity) the purchase uses the Digital Goods API
+   and Payment Request with Play Billing. In a plain browser the unlock button opens the
+   Play Store listing. */
+(function(){
+const SKU='chordkeys_full',TRIAL_MS=3*864e5,PB='https://play.google.com/billing',
+ PKG='io.github.subhra_neel.chordkeys',PLAY_URL='https://play.google.com/store/apps/details?id='+PKG;
+/* owner key: open the app once with #owner=<key> to unlock this device for good, with no purchase.
+   Only the SHA-256 of the key is stored here, so the public source does not reveal it. */
+const OWNER_H='294551a27e835e59c245ad76b1f69cde992354e93c807127d20e3785727f510e';
+let st={t0:0,seen:0,own:0,owner:0},dgs=null,price='',lastPro=null;
+try{Object.assign(st,JSON.parse(localStorage.getItem('ck_pro')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('ck_pro',JSON.stringify(st))}catch(e){}};
+/* the clock only moves forward, so setting the date back does not extend the trial */
+const now=()=>{const n=Date.now();if(n>st.seen)st.seen=n;return st.seen};
+if(!st.t0)st.t0=Date.now();now();save();
+const left=()=>Math.max(0,st.t0+TRIAL_MS-now());
+const owned=()=>!!(st.own||st.owner);
+const hasPro=window.hasPro=()=>owned()||left()>0;
+/* free: every Level 1 lesson plus the first Level 2 lesson of each track (40 of 150) */
+const FREE_IDS=new Set(EX.filter(e=>e.lvl===1||(e.lvl===2&&EX.find(f=>f.cat===e.cat&&f.lvl===2)===e)).map(e=>e.id));
+const freeEx=x=>!!x&&FREE_IDS.has(x.id);
+const toast=t=>{$('st').textContent='';$('st').textContent=t};
+const WHY={lesson:'This lesson is part of ChordKeys Full. Level 1 and the first Level 2 lesson of every track are free.',file:'Opening your own songs is part of ChordKeys Full.',
+ chords:'Type chords is part of ChordKeys Full.',cof:'The circle of fifths is part of ChordKeys Full.',
+ rev:'The detailed performance analysis is part of ChordKeys Full.',sargam:'Sargam notation is part of ChordKeys Full.'};
+const FULL=['All 150 lessons, up to Master level in every track, including taal, alankar and raag','Your own songs: MIDI and MusicXML from MuseScore, chord charts, and recent songs',
+ 'Type chords in Western or sargam, with lyrics','Sargam note names on the staff and keys','Circle of fifths with progressions and chord swaps','Bar-by-bar analysis after every performance'];
+const FREE=['40 lessons: Level 1 and the first Level 2 lesson in every track','The demo song and the chord library','Practice, Play and Listen modes, with your USB keyboard','Progress, daily goal and backup'];
+const dur=ms=>{const h=Math.ceil(ms/36e5);return h<24?pl(h,'hour'):pl(Math.ceil(ms/864e5),'day')};
+const buyLabel=()=>dgs?(price?'Unlock for '+price+', one time':'Unlock everything, one time'):'Get ChordKeys on Google Play';
+
+function need(what){if(hasPro())return false;openPro(what);return true}
+function openPro(what){renderPro(what);openSheet('pro')}
+function renderPro(what){const l=left();
+ const stat=owned()?'<p><b>Unlocked.</b> Thank you for supporting ChordKeys. Everything below is yours for good.</p>'
+  :l>0?'<p>Your free trial has <b>'+dur(l)+'</b> left. Everything is open until then. After that, the free part below stays free forever.</p>'
+  :'<p>Your 3-day free trial has ended. The free part below stays free forever. One payment unlocks the rest for good, with no subscription.</p>';
+ $('probody').innerHTML=(what&&WHY[what]?'<div class="prwhy">'+WHY[what]+'</div>':'')+stat
+  +'<h4>ChordKeys Full</h4><ul class="prol">'+FULL.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+  +'<h4>Free forever</h4><ul class="prol free">'+FREE.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+  +(owned()?'<div class="rbtn"><button data-pb="later" class="pri">Done</button></div>'
+   :'<div class="rbtn"><button data-pb="buy" class="pri">'+buyLabel()+'</button><button data-pb="restore">Restore purchase</button><button data-pb="later">Not now</button></div>')}
+function barHTML(){if(owned())return'';const l=left();
+ return l>0?'<div class="probar"><span><b>Free trial:</b> everything is open for '+dur(l)+'.</span><button data-pro="1">What stays free</button></div>'
+  :'<div class="probar"><span><b>Free version:</b> 40 lessons, the demo song and the chord library.</span><button data-pro="1" class="pri">Unlock everything</button></div>'}
+function renderStatus(){$('probar').innerHTML=barHTML();
+ $('prost').innerHTML=st.owner?'Unlocked with the owner key on this device.':owned()?'Unlocked. Thank you!':left()>0?'Free trial: '+dur(left())+' left, then 40 lessons, the demo song and the chord library stay free.':'Free version. One payment unlocks every lesson and tool, with no subscription.';
+ $('probuy').hidden=owned();$('probuy').textContent=buyLabel();
+ if(!$('sh-pro').hidden)renderPro(null)}
+function enforce(){if(!hasPro()&&typeof ntn!=='undefined'&&ntn!=='west'){ntn='west';$('ntn').value='west';try{syncT();savePrefs()}catch(e){}lastCur=-1}}
+function refresh(){const p=hasPro();enforce();renderStatus();if(p!==lastPro){lastPro=p;renderHome()}}
+
+/* ---------- Google Play Billing (Digital Goods API) ---------- */
+async function initBilling(){if(!('getDigitalGoodsService' in window))return;
+ try{dgs=await window.getDigitalGoodsService(PB)}catch(e){dgs=null}
+ if(!dgs)return;
+ try{const d=await dgs.getDetails([SKU]);const it=d&&d.find(x=>x.itemId===SKU);
+  if(it&&it.price)price=new Intl.NumberFormat(undefined,{style:'currency',currency:it.price.currency}).format(+it.price.value)}catch(e){}
+ await restore(false)}
+async function restore(manual){
+ if(!dgs){if(manual)toast('Purchases are restored in the ChordKeys app from Google Play. Install it and sign in with the Google account you bought with.');return}
+ try{const ps=await dgs.listPurchases(),has=ps.some(x=>x.itemId===SKU);st.own=has?1:0;save();/* the owner unlock is kept even if Play has no purchase */
+  if(manual)toast(has?'ChordKeys Full is unlocked on this device.':'No purchase was found for the Google account on this device.')}
+ catch(e){if(manual)toast('Couldn’t reach Google Play. Check your connection and try again.')}
+ refresh()}
+async function buy(){
+ if(!dgs){window.open(PLAY_URL,'_blank');return}
+ try{const req=new PaymentRequest([{supportedMethods:PB,data:{sku:SKU}}],{total:{label:'Total',amount:{currency:'USD',value:'0'}}});
+  const res=await req.show();await res.complete('success');
+  st.own=1;save();closeSheet('pro');refresh();toast('Thank you! Everything in ChordKeys is now unlocked.')}
+ catch(e){if(e&&e.name==='AbortError')return;toast('The purchase didn’t finish. Try again, or tap Restore purchase if you were charged.')}}
+
+/* ---------- gates ---------- */
+const _ose=openStartEx;openStartEx=function(id){const x=EX.find(e=>e.id===id);if(x&&!freeEx(x)&&need('lesson'))return;return _ose(id)};
+const _esi=exStartId;exStartId=function(id){const x=EX.find(e=>e.id===id);if(x&&!freeEx(x)&&need('lesson'))return;return _esi(id)};
+const _osh=openSheet;openSheet=function(id){if((id==='chords'||id==='cof'||id==='rev')&&need(id))return;return _osh(id)};
+const _of=openFile;openFile=async function(f){if(need('file'))return;return _of(f)};
+const _oss=openStartSong;openStartSong=function(){if(songName!=='Demo song'&&!loadedIsEx&&need('file'))return;return _oss()};
+$('f').addEventListener('click',e=>{if(!hasPro()){e.preventDefault();openPro('file')}});
+const _sr=$('srec').onclick;$('srec').onclick=e=>{if(e.target.closest('[data-rec]')&&need('file'))return;_sr(e)};
+const _nt=$('ntn').onchange;$('ntn').onchange=e=>{if(e.target.value!=='west'&&need('sargam')){e.target.value=ntn;return}_nt(e)};
+const _tile=tile;tile=function(e){let h=_tile(e);if(!hasPro()&&!freeEx(e)){h=h.replace('class="tile"','class="tile lk"');const i=h.lastIndexOf('</button>');
+  if(i>=0)h=h.slice(0,i)+'<span class="lock" role="img" aria-label="Part of ChordKeys Full">🔒</span>'+h.slice(i)}return h};
+const _rl=renderLearn;renderLearn=function(){_rl();renderStatus()};
+
+$('probar').onclick=e=>{if(e.target.closest('[data-pro]'))openPro(null)};
+$('probuy').onclick=()=>openPro(null);$('prorest').onclick=()=>restore(true);
+$('probody').onclick=e=>{const b=e.target.closest('[data-pb]');if(!b)return;const k=b.dataset.pb;
+ if(k==='buy')buy();else if(k==='restore')restore(true);else closeSheet('pro')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){now();save();refresh()}});
+setInterval(()=>{now();save();refresh()},60000);
+(async()=>{const m=location.hash.match(/owner=([\w-]+)/);if(!m||!crypto.subtle)return;
+ history.replaceState(null,'',location.pathname+location.search);
+ const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m[1])),hx=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(hx===OWNER_H){st.owner=1;save();refresh();toast('Owner key accepted. Everything is unlocked on this device.')}else toast('That owner key isn’t right.')})();
+refresh();initBilling();
 })();
 </script>
 </body></html>

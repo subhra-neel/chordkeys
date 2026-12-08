@@ -20,3 +20,10 @@ Everything the app saves (progress, recent songs, settings) stays on the device.
 
 ## Going back to the previous design
 The v4.5 design is commit `6605fa2` in this repo's history. To restore it, take `index.html` and `sw.js` from that commit, set `VERSION` in `sw.js` to a new number, and push.
+
+## v5.2: free trial and one-time unlock
+- Every new install gets 3 days with everything open.
+- After that, 40 of 150 lessons (Level 1 and the first Level 2 lesson of each track), the demo song, the chord library and all play modes stay free.
+- ChordKeys Full unlocks the other 110 lessons, your own songs, Type chords, sargam notation, the circle of fifths and the detailed analysis.
+- In the Play Store app the unlock is a one-time in-app product with the ID `chordkeys_full`, bought through Google Play Billing (Digital Goods API). In a browser the unlock button opens the Play Store listing.
+- The owner can unlock a device without paying by opening the app once with `#owner=<key>` at the end of the address. Only a hash of the key is in the source.
