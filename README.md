@@ -33,3 +33,7 @@ The v4.5 design is commit `6605fa2` in this repo's history. To restore it, take 
 - `https://subhra-neel.github.io/chordkeys/store/` is the copy the Play Store app opens.
 - The owner's devices are unlocked once with the private owner key link (only its hash is in the source).
 - Edit only the root files. Before each release, change VERSION in sw.js, then run `./build_store.sh` to refresh `store/`.
+
+## Personal copy on Vercel
+- The Vercel project `chordkeys-personal` builds from this repo with `sh build_personal.sh` and serves `dist-personal/`: no trial, nothing locked.
+- It sits behind Vercel login, so only the owner can open it. The built copy is never committed, so it is not on GitHub Pages.
