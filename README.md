@@ -28,7 +28,8 @@ The v4.5 design is commit `6605fa2` in this repo's history. To restore it, take 
 - In the Play Store app the unlock is a one-time in-app product with the ID `chordkeys_full`, bought through Google Play Billing (Digital Goods API). In a browser the unlock button opens the Play Store listing.
 - The owner can unlock a device without paying by opening the app once with `#owner=<key>` at the end of the address. Only a hash of the key is in the source.
 
-## v5.3: personal and store copies
-- `https://subhra-neel.github.io/chordkeys/` is the personal copy: no trial, nothing locked.
-- `https://subhra-neel.github.io/chordkeys/store/` is the store copy with the trial and unlock. The Play Store app opens this one.
+## v5.4: no public free copy
+- The repo and GitHub Pages site are public, so both addresses now have the trial and unlock.
+- `https://subhra-neel.github.io/chordkeys/store/` is the copy the Play Store app opens.
+- The owner's devices are unlocked once with the private owner key link (only its hash is in the source).
 - Edit only the root files. Before each release, change VERSION in sw.js, then run `./build_store.sh` to refresh `store/`.

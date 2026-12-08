@@ -1,5 +1,5 @@
-// RELEASE STEPS: change VERSION below (e.g. '5.4'), then run ./build_store.sh so the store copy matches, commit, push. Installed copies will prompt to update.
-const VERSION='5.3';
+// RELEASE STEPS: change VERSION below (e.g. '5.5'), then run ./build_store.sh so the store copy matches, commit, push. Installed copies will prompt to update.
+const VERSION='5.4';
 const STORE=self.registration.scope.includes('/store/'),PFX=STORE?'chordkeys-store-':'chordkeys-',CACHE=PFX+VERSION;
 const mine=k=>k.startsWith(PFX)&&(STORE||!k.startsWith('chordkeys-store-'));
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
